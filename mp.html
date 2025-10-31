@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Portal - SQL Injection Project</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            margin-bottom: 30px;
+            text-align: center;
+            border: 3px solid #fff;
+        }
+        
+        .header h1 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header .subtitle {
+            color: #ffeb3b;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            color: white;
+            font-size: 1.1em;
+        }
+        
+        .warning-banner {
+            background: #ff9800;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .card h2 {
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5em;
+        }
+        
+        .vulnerable {
+            border: 5px solid #e74c3c;
+            background: linear-gradient(to bottom, #fff 0%, #ffebee 100%);
+        }
+        
+        .vulnerable h2 {
+            color: #e74c3c;
+        }
+        
+        .secure {
+            border: 5px solid #27ae60;
+            background: linear-gradient(to bottom, #fff 0%, #e8f5e9 100%);
+        }
+        
+        .secure h2 {
+            color: #27ae60;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border 0.3s;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .output {
+            margin-top: 20px;
+            padding: 20px;
+            background: #2c3e50;
+            border-radius: 10px;
+            border: 3px solid #34495e;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 400px;
+            overflow-y: auto;
+            color: #ecf0f1;
+        }
+        
+        .success {
+            color: #2ecc71;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .query {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #e74c3c;
+            font-size: 15px;
+            word-break: break-all;
+            font-weight: bold;
+        }
+        
+        .injection-box {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            border: 3px solid #c0392b;
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        .injection-box h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .injection-box code {
+            background: rgba(0,0,0,0.3);
+            padding: 8px 12px;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 5px 0;
+            font-size: 1.1em;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .quick-attack {
+            background: #fff;
+            color: #333;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #e74c3c;
+            font-weight: bold;
+        }
+        
+        .quick-attack:hover {
+            background: #e74c3c;
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .info-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        
+        .badge-admin {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .badge-student {
+            background: #3498db;
+            color: white;
+        }
+        
+        .badge-faculty {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .tab:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .content {
+            display: none;
+        }
+        
+        .content.active {
+            display: block;
+        }
+        
+        .highlight {
+            background: #ffeb3b;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .explanation {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        
+        .explanation h4 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .explanation p {
+            color: #856404;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 COLLEGE PORTAL SYSTEM</h1>
+            <div class="subtitle"> SQL INJECTION VULNERABILITY DEMONSTRATION PROJECT </div>
+            <p>Educational Project - Understanding Web Security Vulnerabilities</p>
+        </div>
+        
+        <div class="warning-banner">
+             MAIN PROJECT FOCUS: SQL INJECTION ATTACK & PREVENTION TECHNIQUES 
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="showTab(0)"> SQL Injection Demo</div>
+            <div class="tab" onclick="showTab(1)"> Register Student</div>
+            <div class="tab" onclick="showTab(2)"> View Users</div>
+            <div class="tab" onclick="showTab(3)"> View Courses</div>
+        </div>
+        
+        <!-- TAB 0: SQL INJECTION DEMO -->
+        <div class="content active" id="tab0">
+            <div class="main-grid">
+                <!-- VULNERABLE LOGIN -->
+                <div class="card vulnerable">
+                    <h2> VULNERABLE LOGIN - SQL INJECTION POSSIBLE</h2>
+                    
+                    <div class="injection-box">
+                        <h3> TRY THESE SQL INJECTION ATTACKS:</h3>
+                        <div class="quick-attack" onclick="setVulnCredentials(1)">
+                             Attack #1: Authentication Bypass<br>
+                            <code>admin@college.edu' OR '1'='1</code>
+                        </div>
+                        <div class="quick-attack" onclick="setVulnCredentials(2)">
+                             Attack #2: Comment Injection<br>
+                            <code>admin@college.edu'--</code>
+                        </div>
+                        <div class="quick-attack" onclick="setVulnCredentials(3)">
+                             Attack #3: Always True Condition<br>
+                            <code>' OR 1=1--</code>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Email:</label>
+                        <input type="text" id="vuln-email" placeholder="Try SQL injection here...">
+                    </div>
+                    <div class="input-group">
+                        <label>Password:</label>
+                        <input type="password" id="vuln-password" placeholder="Any password">
+                    </div>
+                    <button class="btn btn-danger" onclick="vulnerableLogin()">
+                         LOGIN (VULNERABLE)
+                    </button>
+                    
+                    <div class="explanation">
+                        <h4> Why This Is Vulnerable:</h4>
+                        <p>This login uses <span class="highlight">direct string concatenation</span> to build SQL queries. User input is inserted directly into the query without sanitization, allowing attackers to inject malicious SQL code that changes the query logic.</p>
+                    </div>
+                    
+                    <div id="vuln-output" class="output" style="display: none;"></div>
+                </div>
+                
+                <!-- SECURE LOGIN -->
+                <div class="card secure">
+                    <h2> SECURE LOGIN - SQL INJECTION PREVENTED</h2>
+                    
+                    <div class="injection-box" style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%); border-color: #1e8449;">
+                        <h3> VALID TEST CREDENTIALS:</h3>
+                        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px; margin-top: 10px;">
+                            <strong>Admin:</strong> admin@college.edu / admin123<br>
+                            <strong>Student:</strong> john@college.edu / john123<br>
+                            <strong>Faculty:</strong> robert@college.edu / robert789
+                        </div>
+                        <p style="margin-top: 15px;"> Try the same SQL injection attacks here - they won't work!</p>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Email:</label>
+                        <input type="text" id="secure-email" placeholder="Enter valid email">
+                    </div>
+                    <div class="input-group">
+                        <label>Password:</label>
+                        <input type="password" id="secure-password" placeholder="Enter valid password">
+                    </div>
+                    <button class="btn btn-success" onclick="secureLogin()">
+                         LOGIN (SECURE)
+                    </button>
+                    
+                    <div class="explanation">
+                        <h4> Why This Is Secure:</h4>
+                        <p>This login uses <span class="highlight">parameterized queries</span> (prepared statements). User input is treated as data, not executable code. Special characters are automatically escaped, preventing SQL injection attacks completely.</p>
+                    </div>
+                    
+                    <div id="secure-output" class="output" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 1: REGISTER -->
+        <div class="content" id="tab1">
+            <div class="info-section">
+                <h2> Register New Student Account</h2>
+                <p style="margin-bottom: 20px; color: #666;">Create a new student account and then try logging in with your credentials</p>
+                
+                <div class="main-grid" style="margin-top: 20px;">
+                    <div>
+                        <div class="input-group">
+                            <label>Full Name:</label>
+                            <input type="text" id="reg-name" placeholder="Enter your full name">
+                        </div>
+                        <div class="input-group">
+                            <label>Email:</label>
+                            <input type="email" id="reg-email" placeholder="your.email@college.edu">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="input-group">
+                            <label>Password:</label>
+                            <input type="password" id="reg-password" placeholder="Choose a password">
+                        </div>
+                        <div class="input-group">
+                            <label>Department:</label>
+                            <select id="reg-dept">
+                                <option>Computer Science</option>
+                                <option>Mathematics</option>
+                                <option>Physics</option>
+                                <option>Chemistry</option>
+                                <option>Engineering</option>
+                                <option>Biology</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="register()">
+                     REGISTER STUDENT
+                </button>
+                
+                <div id="reg-output" class="output" style="display: none;"></div>
+            </div>
+        </div>
+        
+        <!-- TAB 2: USERS -->
+        <div class="content" id="tab2">
+            <div class="info-section">
+                <h2> Registered Users in College Database</h2>
+                <div id="users-list">Loading users...</div>
+            </div>
+        </div>
+        
+        <!-- TAB 3: COURSES -->
+        <div class="content" id="tab3">
+            <div class="info-section">
+                <h2> Available Courses</h2>
+                <div id="courses-list">Loading courses...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Simulated Database
+        const database = {
+            users: [
+                { id: 1, name: 'John Doe', email: 'john@college.edu', password: 'john123', role: 'student', department: 'Computer Science', year: '3rd Year' },
+                { id: 2, name: 'Alice Smith', email: 'alice@college.edu', password: 'alice456', role: 'student', department: 'Mathematics', year: '2nd Year' },
+                { id: 3, name: 'Admin User', email: 'admin@college.edu', password: 'admin123', role: 'admin', department: 'Administration', year: 'Staff' },
+                { id: 4, name: 'Prof. Robert Brown', email: 'robert@college.edu', password: 'robert789', role: 'faculty', department: 'Physics', year: 'Faculty' }
+            ],
+            courses: [
+                { id: 1, name: 'Data Structures & Algorithms', code: 'CS301', instructor: 'Prof. Robert Brown', students: 45, credits: 4 },
+                { id: 2, name: 'Calculus II', code: 'MATH201', instructor: 'Dr. Emily White', students: 60, credits: 3 },
+                { id: 3, name: 'Database Management Systems', code: 'CS401', instructor: 'Prof. Michael Green', students: 38, credits: 4 },
+                { id: 4, name: 'Quantum Physics', code: 'PHY301', instructor: 'Prof. Robert Brown', students: 30, credits: 4 },
+                { id: 5, name: 'Web Security', code: 'CS501', instructor: 'Dr. Sarah Johnson', students: 25, credits: 3 }
+            ]
+        };
+        
+        function showTab(index) {
+            document.querySelectorAll('.tab').forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+            });
+            document.querySelectorAll('.content').forEach((content, i) => {
+                content.classList.toggle('active', i === index);
+            });
+            
+            if (index === 2) loadUsers();
+            if (index === 3) loadCourses();
+        }
+        
+        function setVulnCredentials(attack) {
+            const email = document.getElementById('vuln-email');
+            const password = document.getElementById('vuln-password');
+            
+            switch(attack) {
+                case 1:
+                    email.value = "admin@college.edu' OR '1'='1";
+                    password.value = "anything";
+                    break;
+                case 2:
+                    email.value = "admin@college.edu'--";
+                    password.value = "anything";
+                    break;
+                case 3:
+                    email.value = "' OR 1=1--";
+                    password.value = "anything";
+                    break;
+            }
+        }
+        
+        function vulnerableLogin() {
+            const email = document.getElementById('vuln-email').value;
+            const password = document.getElementById('vuln-password').value;
+            const output = document.getElementById('vuln-output');
+            
+            // Simulate vulnerable SQL query construction
+            const query = `SELECT * FROM users WHERE email='${email}' AND password='${password}'`;
+            
+            output.style.display = 'block';
+            output.innerHTML = '<strong style="color: #e74c3c; font-size: 1.3em;"> VULNERABLE CODE EXECUTION:</strong>';
+            
+            // Show the vulnerable C code
+            output.innerHTML += '<div style="background: #1a1a1a; padding: 15px; border-radius: 8px; margin: 15px 0; border: 3px solid #e74c3c;">';
+            output.innerHTML += '<p style="color: #ff6b6b; font-weight: bold; margin-bottom: 10px;"> VULNERABLE C CODE:</p>';
+            output.innerHTML += '<pre style="color: #00ff00; margin: 0; font-size: 13px; line-height: 1.6;">';
+            output.innerHTML += 'sprintf(query, \n';
+            output.innerHTML += '  "SELECT * FROM users WHERE email=\'%s\' AND password=\'%s\'",\n';
+            output.innerHTML += '  email, password);</pre>';
+            output.innerHTML += '<p style="color: #ff6b6b; margin-top: 10px; font-size: 13px;"> Direct string concatenation - NO input sanitization!</p>';
+            output.innerHTML += '</div>';
+            
+            // Show step-by-step transformation
+            output.innerHTML += '<div style="background: #2c3e50; padding: 20px; border-radius: 8px; margin: 15px 0; border: 3px solid #e74c3c;">';
+            output.innerHTML += '<p style="color: #fff; font-weight: bold; font-size: 1.2em; margin-bottom: 15px;"> STEP-BY-STEP ATTACK VISUALIZATION:</p>';
+            
+            // Step 1: Original intended query
+            output.innerHTML += '<div style="margin-bottom: 20px;">';
+            output.innerHTML += '<p style="color: #3498db; font-weight: bold;">STEP 1: Developer\'s Intended Query</p>';
+            output.innerHTML += '<div style="background: #1a1a1a; padding: 12px; border-radius: 5px; margin-top: 8px;">';
+            output.innerHTML += '<code style="color: #2ecc71;">SELECT * FROM users WHERE email=\'<span style="color: #e74c3c;">[USER_INPUT]</span>\' AND password=\'<span style="color: #e74c3c;">[USER_INPUT]</span>\'</code>';
+            output.innerHTML += '</div></div>';
+            
+            // Step 2: Attacker's input
+            output.innerHTML += '<div style="margin-bottom: 20px;">';
+            output.innerHTML += '<p style="color: #e67e22; font-weight: bold;">STEP 2: Attacker Enters Malicious Input</p>';
+            output.innerHTML += '<div style="background: #1a1a1a; padding: 12px; border-radius: 5px; margin-top: 8px;">';
+            output.innerHTML += '<p style="color: #fff; margin: 5px 0;">Email: <code style="color: #e74c3c; background: rgba(231,76,60,0.2); padding: 4px 8px; border-radius: 3px;">' + email + '</code></p>';
+            output.innerHTML += '<p style="color: #fff; margin: 5px 0;">Password: <code style="color: #e74c3c; background: rgba(231,76,60,0.2); padding: 4px 8px; border-radius: 3px;">' + password + '</code></p>';
+            output.innerHTML += '</div></div>';
+            
+            // Step 3: Actual query formed
+            output.innerHTML += '<div style="margin-bottom: 20px;">';
+            output.innerHTML += '<p style="color: #e74c3c; font-weight: bold;">STEP 3: Actual Query After String Concatenation</p>';
+            output.innerHTML += '<div class="query" style="font-size: 14px;">' + query + '</div>';
+            output.innerHTML += '</div>';
+            
+            // Check for SQL injection patterns
+            const injectionPatterns = [
+                "' OR '1'='1",
+                "' OR 1=1",
+                "'--",
+                "' OR TRUE--",
+                "admin' OR '1'='1"
+            ];
+            
+            let isInjection = false;
+            for (let pattern of injectionPatterns) {
+                if (email.includes(pattern) || password.includes(pattern)) {
+                    isInjection = true;
+                    break;
+                }
+            }
+            
+            if (isInjection) {
+                // Step 4: Query breakdown
+                output.innerHTML += '<div style="margin-bottom: 20px;">';
+                output.innerHTML += '<p style="color: #9b59b6; font-weight: bold;">STEP 4: How The Query Logic Changes</p>';
+                output.innerHTML += '<div style="background: #1a1a1a; padding: 15px; border-radius: 5px; margin-top: 8px;">';
+                output.innerHTML += '<p style="color: #fff; margin-bottom: 10px;">Breaking down the modified query:</p>';
+                output.innerHTML += '<p style="color: #3498db; margin: 5px 0;">WHERE email = <code style="color: #e74c3c;">\'admin@college.edu\'</code></p>';
+                output.innerHTML += '<p style="color: #2ecc71; margin: 5px 0; font-size: 16px;">OR <code style="color: #2ecc71;">\'1\'=\'1\'</code> ← <strong>ALWAYS TRUE!</strong></p>';
+                output.innerHTML += '<p style="color: #95a5a6; margin: 5px 0;">AND password = <code>\'anything\'</code> ← Never evaluated!</p>';
+                output.innerHTML += '<p style="color: #fff; margin-top: 15px; padding: 10px; background: rgba(231,76,60,0.3); border-radius: 5px;">';
+                output.innerHTML += ' Since <strong>OR \'1\'=\'1\'</strong> is always TRUE, the entire WHERE clause becomes TRUE, returning ALL users!';
+                output.innerHTML += '</p></div></div>';
+                
+                output.innerHTML += '</div>'; // Close step-by-step div
+                
+                output.innerHTML += '<p class="success" style="font-size: 1.3em; margin: 20px 0;"> SQL INJECTION ATTACK SUCCESSFUL! </p>';
+                output.innerHTML += '<p style="color: #2ecc71; font-size: 1.1em;">✓ Authentication completely bypassed!</p>';
+                output.innerHTML += '<p style="color: #fff; margin-top: 15px;">Logged in as: <strong style="color: #e74c3c; font-size: 1.2em;">Admin User (Administrator)</strong></p>';
+                output.innerHTML += '<p style="color: #fff;">Email: <strong>admin@college.edu</strong></p>';
+                output.innerHTML += '<p style="color: #fff;">Role: <strong>Administrator</strong></p>';
+                output.innerHTML += '<p style="color: #fff;">Department: <strong>Administration</strong></p>';
+                
+                output.innerHTML += '<div style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); padding: 20px; margin-top: 20px; border-radius: 10px; border: 3px solid #fff;">';
+                output.innerHTML += '<strong style="font-size: 1.3em; color: #fff;"> IMPACT OF THIS VULNERABILITY:</strong><br>';
+                output.innerHTML += '<ul style="margin-top: 15px; line-height: 2; color: #fff;">';
+                output.innerHTML += '<li> Unauthorized access to administrator accounts</li>';
+                output.innerHTML += '<li> Access to sensitive student and faculty data</li>';
+                output.innerHTML += '<li> Potential database manipulation or deletion</li>';
+                output.innerHTML += '<li> Exposure of personal information</li>';
+                output.innerHTML += '<li> Complete system compromise possible</li>';
+                output.innerHTML += '</ul></div>';
+                return;
+            }
+            
+            output.innerHTML += '</div>'; // Close step-by-step div if no injection
+            
+            // Normal authentication
+            const user = database.users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                output.innerHTML += '<p class="success"> Login successful with valid credentials!</p>';
+                output.innerHTML += `<p style="color: #fff;">Welcome, <strong>${user.name}</strong>!</p>`;
+                output.innerHTML += `<p style="color: #fff;">Role: <strong>${user.role}</strong></p>`;
+                output.innerHTML += `<p style="color: #fff;">Department: <strong>${user.department}</strong></p>`;
+            } else {
+                output.innerHTML += '<p class="error"> Login failed! Invalid credentials.</p>';
+                output.innerHTML += '<p style="color: #fff;">No user found with these credentials.</p>';
+            }
+        }
+        
+        function secureLogin() {
+            const email = document.getElementById('secure-email').value;
+            const password = document.getElementById('secure-password').value;
+            const output = document.getElementById('secure-output');
+            
+            output.style.display = 'block';
+            output.innerHTML = '<strong style="color: #27ae60; font-size: 1.3em;"> SECURE CODE EXECUTION:</strong>';
+            
+            // Show the secure C code
+            output.innerHTML += '<div style="background: #1a1a1a; padding: 15px; border-radius: 8px; margin: 15px 0; border: 3px solid #27ae60;">';
+            output.innerHTML += '<p style="color: #2ecc71; font-weight: bold; margin-bottom: 10px;"> SECURE C CODE (Using Prepared Statements):</p>';
+            output.innerHTML += '<pre style="color: #00ff00; margin: 0; font-size: 13px; line-height: 1.6;">';
+            output.innerHTML += 'const char *query = \n';
+            output.innerHTML += '  "SELECT * FROM users WHERE email=? AND password=?";\n\n';
+            output.innerHTML += 'sqlite3_prepare_v2(db, query, -1, &stmt, 0);\n';
+            output.innerHTML += 'sqlite3_bind_text(stmt, 1, email, -1, SQLITE_STATIC);\n';
+            output.innerHTML += 'sqlite3_bind_text(stmt, 2, password, -1, SQLITE_STATIC);</pre>';
+            output.innerHTML += '<p style="color: #2ecc71; margin-top: 10px; font-size: 13px;"> Parameterized query with bound parameters - Input is escaped!</p>';
+            output.innerHTML += '</div>';
+            
+            // Show step-by-step how it's protected
+            output.innerHTML += '<div style="background: #2c3e50; padding: 20px; border-radius: 8px; margin: 15px 0; border: 3px solid #27ae60;">';
+            output.innerHTML += '<p style="color: #fff; font-weight: bold; font-size: 1.2em; margin-bottom: 15px;">📊 HOW PARAMETERIZED QUERIES PREVENT INJECTION:</p>';
+            
+            // Step 1
+            output.innerHTML += '<div style="margin-bottom: 20px;">';
+            output.innerHTML += '<p style="color: #3498db; font-weight: bold;">STEP 1: Query Template with Placeholders</p>';
+            output.innerHTML += '<div style="background: #1a1a1a; padding: 12px; border-radius: 5px; margin-top: 8px;">';
+            output.innerHTML += '<code style="color: #2ecc71;">SELECT * FROM users WHERE email=<span style="color: #e67e22;">?</span> AND password=<span style="color: #e67e22;">?</span></code>';
+            output.innerHTML += '<p style="color: #95a5a6; margin-top: 8px; font-size: 13px;">The ? placeholders will be replaced with DATA only</p>';
+            output.innerHTML += '</div></div>';
+            
+            // Step 2
+            output.innerHTML += '<div style="margin-bottom: 20px;">';
+            output.innerHTML += '<p style="color: #e67e22; font-weight: bold;">STEP 2: User Input (Even if malicious)</p>';
+            output.innerHTML += '<div style="background: #1a1a1a; padding: 12px; border-radius: 5px; margin-top: 8px;">';
+            output.innerHTML += '<p style="color: #fff; margin: 5px 0;">Email: <code style="color: #3498db; background: rgba(52,152,219,0.2); padding: 4px 8px; border-radius: 3px;">' + email + '</code></p>';
+            output.innerHTML += '<p style="color: #fff; margin: 5px 0;">Password: <code style="color: #3498db; background: rgba(52,152,219,0.2); padding: 4px 8px; border-radius: 3px;">' + password + '</code></p>';
+            output.innerHTML += '</div></div>';
+            
+            // Step 3
+            output.innerHTML += '<div style="margin-bottom: 20px;">';
+            output.innerHTML += '<p style="color: #27ae60; font-weight: bold;">STEP 3: Parameters Are Bound (Escaped Automatically)</p>';
+            output.innerHTML += '<div style="background: #1a1a1a; padding: 12px; border-radius: 5px; margin-top: 8px;">';
+            output.innerHTML += '<p style="color: #2ecc71; margin: 5px 0;">Parameter 1 (email): <code style="background: rgba(46,204,113,0.2); padding: 4px 8px; border-radius: 3px;">"' + email.replace(/'/g, "\\'") + '"</code></p>';
+            output.innerHTML += '<p style="color: #2ecc71; margin: 5px 0;">Parameter 2 (password): <code style="background: rgba(46,204,113,0.2); padding: 4px 8px; border-radius: 3px;">"' + password.replace(/'/g, "\\'") + '"</code></p>';
+            output.innerHTML += '<p style="color: #fff; margin-top: 10px; padding: 10px; background: rgba(46,204,113,0.3); border-radius: 5px;">';
+            output.innerHTML += ' Special characters like <strong>\' OR</strong> are treated as LITERAL TEXT, not SQL commands!';
+            output.innerHTML += '</p></div></div>';
+            
+            // Step 4
+            output.innerHTML += '<div style="margin-bottom: 20px;">';
+            output.innerHTML += '<p style="color: #9b59b6; font-weight: bold;">STEP 4: Database Searches For EXACT Match</p>';
+            output.innerHTML += '<div style="background: #1a1a1a; padding: 12px; border-radius: 5px; margin-top: 8px;">';
+            output.innerHTML += '<p style="color: #fff;">The database now looks for a user with:</p>';
+            output.innerHTML += '<p style="color: #e67e22; margin: 5px 0 5px 20px;">Email = <strong>"' + email + '"</strong> (as a literal string)</p>';
+            output.innerHTML += '<p style="color: #e67e22; margin: 5px 0 5px 20px;">Password = <strong>"' + password + '"</strong> (as a literal string)</p>';
+            output.innerHTML += '</div></div>';
+            
+            output.innerHTML += '</div>'; // Close step-by-step div
+            
+            // Simulated parameterized query - treats input as literal strings
+            const safeEmail = email;
+            const safePassword = password;
+            
+            const user = database.users.find(u => u.email === safeEmail && u.password === safePassword);
+            
+            if (user) {
+                output.innerHTML += '<p class="success" style="font-size: 1.2em;">✓ Login successful with valid credentials!</p>';
+                output.innerHTML += `<p style="color: #fff; font-size: 1.1em;">Welcome, <strong>${user.name}</strong>!</p>`;
+                output.innerHTML += `<p style="color: #fff;">Role: <strong>${user.role}</strong></p>`;
+                output.innerHTML += `<p style="color: #fff;">Department: <strong>${user.department}</strong></p>`;
+            } else {
+                output.innerHTML += '<p class="error" style="font-size: 1.2em;">✗ Login failed! Invalid credentials.</p>';
+                
+                // Check if it was an injection attempt
+                if (email.includes("'") || email.includes("OR") || email.includes("--")) {
+                    output.innerHTML += '<div style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%); padding: 20px; margin-top: 20px; border-radius: 10px; border: 3px solid #fff;">';
+                    output.innerHTML += '<strong style="font-size: 1.3em; color: #fff;"> SQL INJECTION ATTEMPT BLOCKED!</strong><br>';
+                    output.innerHTML += '<ul style="margin-top: 15px; line-height: 2; color: #fff;">';
+                    output.innerHTML += '<li> Malicious input was treated as plain text</li>';
+                    output.innerHTML += '<li> No SQL code was executed from user input</li>';
+                    output.innerHTML += '<li> Database searched for literal string: "' + email + '"</li>';
+                    output.innerHTML += '<li> No matching user found - login denied safely</li>';
+                    output.innerHTML += '<li> System remains secure!</li>';
+                    output.innerHTML += '</ul>';
+                    output.innerHTML += '<p style="margin-top: 15px; padding: 15px; background: rgba(255,255,255,0.2); border-radius: 8px;">';
+                    output.innerHTML += '<strong>Key Difference:</strong> In the vulnerable version, <code>\' OR \'1\'=\'1</code> changes the query logic. ';
+                    output.innerHTML += 'In the secure version, it\'s just a weird email address that doesn\'t exist in the database!';
+                    output.innerHTML += '</p></div>';
+                } else {
+                    output.innerHTML += '<p style="color: #fff; margin-top: 10px;">No user found with these credentials in the database.</p>';
+                }
+            }
+        }
+        
+        function register() {
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const dept = document.getElementById('reg-dept').value;
+            const output = document.getElementById('reg-output');
+            
+            if (!name || !email || !password) {
+                output.style.display = 'block';
+                output.innerHTML = '<p class="error">✗ Please fill all fields!</p>';
+                return;
+            }
+            
+            // Check if email exists
+            if (database.users.find(u => u.email === email)) {
+                output.style.display = 'block';
+                output.innerHTML = '<p class="error">✗ Email already registered!</p>';
+                return;
+            }
+            
+            const newUser = {
+                id: database.users.length + 1,
+                name: name,
+                email: email,
+                password: password,
+                role: 'student',
+                department: dept,
+                year: '1st Year'
+            };
+            
+            database.users.push(newUser);
+            
+            output.style.display = 'block';
+            output.innerHTML = '<p class="success">✓ Registration successful!</p>';
+            output.innerHTML += `<p style="color: #fff;">Welcome, <strong>${name}</strong>!</p>`;
+            output.innerHTML += `<p style="color: #fff;">You can now login with your credentials.</p>`;
+            output.innerHTML += `<p style="color: #2ecc71; margin-top: 10px;">Email: ${email}</p>`;
+            output.innerHTML += `<p style="color: #2ecc71;">Department: ${dept}</p>`;
+            
+            // Clear form
+            document.getElementById('reg-name').value = '';
+            document.getElementById('reg-email').value = '';
+            document.getElementById('reg-password').value = '';
+        }
+        
+        function loadUsers() {
+            let html = '<table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Year</th></tr></thead><tbody>';
+            
+            database.users.forEach(user => {
+                let badgeClass = 'badge-student';
+                if (user.role === 'admin') badgeClass = 'badge-admin';
+                if (user.role === 'faculty') badgeClass = 'badge-faculty';
+                
+                html += `<tr>
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td><span class="badge ${badgeClass}">${user.role}</span></td>
+                    <td>${user.department}</td>
+                    <td>${user.year}</td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('users-list').innerHTML = html;
+        }
+        
+        function loadCourses() {
+            let html = '<table><thead><tr><th>Code</th><th>Course Name</th><th>Instructor</th><th>Credits</th><th>Enrolled</th></tr></thead><tbody>';
+            
+            database.courses.forEach(course => {
+                html += `<tr>
+                    <td><strong>${course.code}</strong></td>
+                    <td>${course.name}</td>
+                    <td>${course.instructor}</td>
+                    <td>${course.credits}</td>
+                    <td>${course.students} students</td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('courses-list').innerHTML = html;
+        }
+        
+        // Load users and courses on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                loadUsers();
+                loadCourses();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
